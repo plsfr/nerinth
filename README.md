@@ -9,6 +9,10 @@ Nerinth is an unofficial fork of [Modrinth App](https://github.com/modrinth/code
 
 The fork is based on [Modrinth's main branch at b3371db](https://github.com/modrinth/code/commit/b3371db9a385fb0e1ca6973a417a374c98dd5301), dated December 19, 2026. The app package at that revision uses the development version 1.0.0-local.
 
+## Install on Windows
+
+Go to [Releases](https://github.com/plsfr/nerinth/releases/latest), download **Nerinth-Setup-x64.exe**, then run the installer.
+
 ## Changes
 
 - Added Nerinth branding, a white M logo, Windows icons and a matching English NSIS installer. Nerinth uses its own app identifier and data directory.
