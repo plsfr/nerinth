@@ -24,9 +24,9 @@ The fork is based on [Modrinth's main branch at b3371db](https://github.com/modr
 
 | Home | Discover Content |
 | --- | --- |
-| [![Home](docs/screenshots/home.jpg)](docs/screenshots/home.jpg) | [![Discover Content](docs/screenshots/discover.jpg)](docs/screenshots/discover.jpg) |
+| [![Home](docs/screenshots/home.png)](docs/screenshots/home.png) | [![Discover Content](docs/screenshots/discover.png)](docs/screenshots/discover.png) |
 | **Skin Selector** | **Settings** |
-| [![Skin Selector](docs/screenshots/skins.jpg)](docs/screenshots/skins.jpg) | [![Settings](docs/screenshots/settings.jpg)](docs/screenshots/settings.jpg) |
+| [![Skin Selector](docs/screenshots/skins.png)](docs/screenshots/skins.png) | [![Settings](docs/screenshots/settings.png)](docs/screenshots/settings.png) |
 
 ## Build and license
 
