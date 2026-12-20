@@ -4,11 +4,6 @@
 <h1 align="center">Nerinth</h1>
 <p align="center">A monochrome Minecraft Java Edition launcher</p>
 
-
-Nerinth is an unofficial fork of [Modrinth App](https://github.com/modrinth/code), a Minecraft Java Edition launcher. Discover Content uses the Modrinth catalog. Minecraft accounts sign in through Microsoft.
-
-The fork is based on [Modrinth's main branch at b3371db](https://github.com/modrinth/code/commit/b3371db9a385fb0e1ca6973a417a374c98dd5301), dated December 19, 2026. The app package at that revision uses the development version 1.0.0-local.
-
 ## Install on Windows
 
 Go to [Releases](https://github.com/plsfr/nerinth/releases/latest), download **Nerinth-Setup-x64.exe**, then run the installer.
@@ -32,6 +27,11 @@ Go to [Releases](https://github.com/plsfr/nerinth/releases/latest), download **N
 | **Skin Selector** | **Settings** |
 | [![Skin Selector](docs/screenshots/skins.png)](docs/screenshots/skins.png) | [![Settings](docs/screenshots/settings.png)](docs/screenshots/settings.png) |
 
-## Build and license
+<details>
+<summary>For developers</summary>
 
-See the [Windows build instructions](apps/app/README.md). The launcher is licensed under [GPL-3.0-only](apps/app/LICENSE). Other packages retain their respective licenses. See [upstream copying guidelines](COPYING.md).
+Nerinth is a fork of [Modrinth App](https://github.com/modrinth/code). The `0.25.0` release follows [Modrinth App 0.25.0](https://github.com/modrinth/code/releases/tag/v0.25.0). The fork started at [`b3371db`](https://github.com/modrinth/code/commit/b3371db9a385fb0e1ca6973a417a374c98dd5301), seven commits after that tag.
+
+The launcher uses Rust, TypeScript, JavaScript and Vue. The interface is English. See the [build instructions](apps/app/README.md), [launcher license](apps/app/LICENSE), and [upstream copying guidelines](COPYING.md).
+
+</details>
