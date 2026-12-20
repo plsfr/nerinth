@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ChevronLeftIcon, ChevronRightIcon, RightArrowIcon } from '@modrinth/assets'
-import { defineMessages, IconButton, TextLogo, useVIntl } from '@modrinth/ui'
+import { defineMessages, IconButton, useVIntl } from '@modrinth/ui'
 import { useRouter } from 'vue-router'
 
 import AppActionBar from './action-bar.vue'
-import Breadcrumbs from './breadcrumbs.vue'
+import nerinthLogo from '@/assets/nerinth.svg?url'
 import WindowControls from './window-controls.vue'
 
 defineProps<{
@@ -23,7 +23,7 @@ const { formatMessage } = useVIntl()
 const messages = defineMessages({
 	goBack: { id: 'app.navigation.go-back', defaultMessage: 'Go back' },
 	goForward: { id: 'app.navigation.go-forward', defaultMessage: 'Go forward' },
-	nextImage: { id: 'app.navigation.next-image', defaultMessage: 'Next image' },
+	toggleSidebar: { id: 'app.navigation.toggle-sidebar', defaultMessage: 'Toggle sidebar' },
 })
 </script>
 
@@ -32,9 +32,8 @@ const messages = defineMessages({
 		data-tauri-drag-region
 		class="app-title-bar relative z-[2] flex bg-bg-raised pl-1 [grid-area:status] [.mac-traffic-lights_&]:pl-20"
 	>
-		<div data-tauri-drag-region class="flex min-w-0 flex-1 items-center overflow-hidden p-2">
-			<TextLogo class="h-7 w-auto shrink-0 text-contrast pointer-events-none" />
-			<div data-tauri-drag-region class="ml-2 flex shrink-0 items-center gap-2">
+		<div data-tauri-drag-region class="flex shrink-0 items-center p-2">
+			<div data-tauri-drag-region class="flex shrink-0 items-center gap-2">
 				<IconButton
 					type="outlined"
 					:label="formatMessage(messages.goBack)"
@@ -60,24 +59,30 @@ const messages = defineMessages({
 					/>
 				</IconButton>
 			</div>
-			<Breadcrumbs />
 		</div>
-		<section data-tauri-drag-region class="flex shrink-0 ml-auto items-center">
+		<div
+			data-tauri-drag-region
+			class="flex min-w-0 flex-1 items-center justify-center gap-2 font-bold tracking-wide text-contrast"
+		>
+			<img :src="nerinthLogo" alt="" class="pointer-events-none size-7 shrink-0" />
+			<span class="pointer-events-none truncate">Nerinth</span>
+		</div>
+		<section data-tauri-drag-region class="flex shrink-0 items-center">
+			<div class="flex mr-3">
+				<Suspense>
+					<AppActionBar />
+				</Suspense>
+			</div>
 			<IconButton
 				v-if="showSidebarToggle"
 				:type="sidebarToggled ? 'base' : 'quiet'"
-				:label="formatMessage(messages.nextImage)"
+				:label="formatMessage(messages.toggleSidebar)"
 				class="mr-3 transition-transform"
 				:class="{ 'rotate-180': !sidebarToggled }"
 				@click="emit('toggle-sidebar')"
 			>
 				<RightArrowIcon />
 			</IconButton>
-			<div class="flex mr-3">
-				<Suspense>
-					<AppActionBar />
-				</Suspense>
-			</div>
 			<WindowControls />
 		</section>
 	</div>

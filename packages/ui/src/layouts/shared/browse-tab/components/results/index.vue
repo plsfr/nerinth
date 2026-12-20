@@ -11,6 +11,7 @@ import ServerResult from './server.vue'
 
 defineProps<{
 	dense?: boolean
+	centerPagination?: boolean
 }>()
 
 const ctx = injectBrowseManager()
@@ -62,7 +63,7 @@ const messages = defineMessages({
 			</template>
 		</ProjectCardList>
 
-		<div class="mt-3 flex justify-end">
+		<div class="mt-3 flex" :class="centerPagination ? 'justify-center' : 'justify-end'">
 			<Pagination
 				:page="view.page.value"
 				:count="view.pageCount.value"

@@ -107,7 +107,6 @@ const messages = defineMessages({
 		defaultMessage: 'Data Packs',
 	},
 	shadersProjectType: { id: 'app.browse.project-type.shaders', defaultMessage: 'Shaders' },
-	serversProjectType: { id: 'app.browse.project-type.servers', defaultMessage: 'Servers' },
 })
 
 export function useBrowseTags() {
@@ -248,10 +247,6 @@ export function useAppBrowseManager({
 			]
 		}
 
-		if (isFromWorlds.value) {
-			return [tab(formatMessage(messages.serversProjectType), 'server')]
-		}
-
 		const current = instance.value
 		const gameVersions = tags.value.gameVersions
 		const supportsDataPacks =
@@ -266,7 +261,6 @@ export function useAppBrowseManager({
 			tab(formatMessage(messages.resourcePacksProjectType), 'resourcepack'),
 			tab(formatMessage(messages.dataPacksProjectType), 'datapack', supportsDataPacks),
 			tab(formatMessage(messages.shadersProjectType), 'shader'),
-			tab(formatMessage(messages.serversProjectType), 'server', !current),
 		]
 	})
 
@@ -301,6 +295,8 @@ export function useAppBrowseManager({
 		providedFilters,
 		environmentOverride: serverFilters.environmentOverride,
 		active,
+		fixedProjectSearch: { pageSize: 50, sort: 'relevance' },
+		scrollToResultsTop: () => document.querySelector('.app-viewport')?.scrollTo({ top: 0 }),
 		persistentQueryParams: ['i', 'ai', 'shi', 'env', 'sid', 'wid', 'from'],
 		extraQueryParams: () => ({
 			sid: server.serverId.value || undefined,

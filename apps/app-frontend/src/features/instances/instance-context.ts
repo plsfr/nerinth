@@ -26,7 +26,6 @@ export interface InstancePageContext {
 	playServer: () => Promise<void>
 	openSettings: (tab?: number) => void
 	browseContent: (projectType?: string) => Promise<void>
-	browseServers: () => Promise<void>
 	reviewSharedInstanceUpdate: (event?: MouseEvent) => void
 }
 

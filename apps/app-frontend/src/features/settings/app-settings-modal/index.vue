@@ -4,10 +4,7 @@ import {
 	CoffeeIcon,
 	EyeOffIcon,
 	GaugeIcon,
-	HeartHandshakeIcon,
-	LanguagesIcon,
 	LightBulbIcon,
-	ModrinthIcon,
 	PaintbrushIcon,
 	RefreshCwIcon,
 	Settings2Icon,
@@ -36,12 +33,10 @@ import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { troubleshootingMessages } from '@/features/debug-info/messages'
 import PrivacySettings from '@/features/settings/account/privacy-settings.vue'
 import ProfileSettings from '@/features/settings/account/profile-settings.vue'
-import SocialSettings from '@/features/settings/account/social-settings.vue'
 import AppearanceSettings from '@/features/settings/display/appearance-settings.vue'
 import BehaviorSettings from '@/features/settings/display/behavior-settings.vue'
 import FeatureFlagSettings from '@/features/settings/display/feature-flag-settings.vue'
 import FeaturesSettings from '@/features/settings/display/features-settings.vue'
-import LanguageSettings from '@/features/settings/display/language-settings.vue'
 import JavaAndMemorySettings from '@/features/settings/instance-defaults/java-and-memory-settings/index.vue'
 import LaunchHooksSettings from '@/features/settings/instance-defaults/launch-hooks-settings.vue'
 import SandboxSettings from '@/features/settings/instance-defaults/sandbox-settings.vue'
@@ -52,6 +47,8 @@ import ResourceManagementSettings from '@/features/settings/system/resource-mana
 import TroubleshootingSettings from '@/features/settings/system/troubleshooting-settings.vue'
 import { appSettingsKeys, appSettingsQueryOptions, set } from '@/helpers/settings.ts'
 import { injectAppUpdateDownloadProgress } from '@/providers/download-progress.ts'
+
+import nerinthLogo from '@/assets/nerinth.svg?url'
 
 import { provideAppSettingsModal } from './context'
 
@@ -69,32 +66,12 @@ const developerModeEnabled = defineMessage({
 	defaultMessage: 'Developer mode enabled.',
 })
 
-const tabCategories = defineMessages({
-	display: {
-		id: 'settings.sidebar.label.display',
-		defaultMessage: 'Display',
-	},
-	account: {
-		id: 'settings.sidebar.label.account',
-		defaultMessage: 'Account',
-	},
-	instanceDefaults: {
-		id: 'app.settings.sidebar.label.instance-defaults',
-		defaultMessage: 'Instance defaults',
-	},
-	system: {
-		id: 'app.settings.sidebar.label.system',
-		defaultMessage: 'System',
-	},
-})
-
 const tabs = [
 	{
 		name: defineMessage({
 			id: 'app.settings.tabs.appearance',
 			defaultMessage: 'Appearance',
 		}),
-		category: tabCategories.display,
 		icon: PaintbrushIcon,
 		content: AppearanceSettings,
 	},
@@ -103,7 +80,6 @@ const tabs = [
 			id: 'app.settings.tabs.features',
 			defaultMessage: 'Features',
 		}),
-		category: tabCategories.display,
 		icon: LightBulbIcon,
 		content: FeaturesSettings,
 	},
@@ -112,44 +88,25 @@ const tabs = [
 			id: 'app.settings.tabs.behavior',
 			defaultMessage: 'Behavior',
 		}),
-		category: tabCategories.display,
 		icon: Settings2Icon,
 		content: BehaviorSettings,
 	},
 	{
-		name: defineMessage({
-			id: 'app.settings.tabs.language',
-			defaultMessage: 'Language',
-		}),
-		category: tabCategories.display,
-		icon: LanguagesIcon,
-		content: LanguageSettings,
-	},
-	{
 		name: commonSettingsMessages.featureFlags,
-		category: tabCategories.display,
 		icon: ToggleRightIcon,
 		content: FeatureFlagSettings,
 		developerOnly: true,
 	},
 	{
 		name: commonSettingsMessages.profile,
-		category: tabCategories.account,
 		icon: UserIcon,
 		content: ProfileSettings,
-	},
-	{
-		name: commonSettingsMessages.social,
-		category: tabCategories.account,
-		icon: HeartHandshakeIcon,
-		content: SocialSettings,
 	},
 	{
 		name: defineMessage({
 			id: 'app.settings.tabs.privacy',
 			defaultMessage: 'Privacy',
 		}),
-		category: tabCategories.account,
 		icon: EyeOffIcon,
 		content: PrivacySettings,
 	},
@@ -158,17 +115,14 @@ const tabs = [
 			id: 'app.settings.tabs.sandbox',
 			defaultMessage: 'Sandboxing',
 		}),
-		category: tabCategories.instanceDefaults,
 		icon: ShieldIcon,
 		content: SandboxSettings,
-		badge: commonMessages.beta,
 	},
 	{
 		name: defineMessage({
 			id: 'app.settings.tabs.java-and-memory',
 			defaultMessage: 'Java and memory',
 		}),
-		category: tabCategories.instanceDefaults,
 		icon: CoffeeIcon,
 		content: JavaAndMemorySettings,
 	},
@@ -177,7 +131,6 @@ const tabs = [
 			id: 'app.settings.tabs.window',
 			defaultMessage: 'Window',
 		}),
-		category: tabCategories.instanceDefaults,
 		icon: WindowIcon,
 		content: WindowSettings,
 	},
@@ -186,7 +139,6 @@ const tabs = [
 			id: 'app.settings.tabs.launch-hooks',
 			defaultMessage: 'Launch hooks',
 		}),
-		category: tabCategories.instanceDefaults,
 		icon: CodeIcon,
 		content: LaunchHooksSettings,
 	},
@@ -195,7 +147,6 @@ const tabs = [
 			id: 'app.settings.tabs.syncing',
 			defaultMessage: 'Syncing',
 		}),
-		category: tabCategories.instanceDefaults,
 		icon: RefreshCwIcon,
 		content: SyncingSettings,
 	},
@@ -204,13 +155,11 @@ const tabs = [
 			id: 'app.settings.tabs.resources',
 			defaultMessage: 'Resources',
 		}),
-		category: tabCategories.system,
 		icon: GaugeIcon,
 		content: ResourceManagementSettings,
 	},
 	{
 		name: troubleshootingMessages.tabTitle,
-		category: tabCategories.system,
 		icon: WrenchIcon,
 		content: TroubleshootingSettings,
 	},
@@ -321,7 +270,7 @@ const messages = defineMessages({
 	},
 	appVersion: {
 		id: 'app.settings.app-version',
-		defaultMessage: 'Modrinth App {version}',
+		defaultMessage: 'Nerinth {version}',
 	},
 	macos: {
 		id: 'app.settings.operating-system.macos',
@@ -361,7 +310,7 @@ const messages = defineMessages({
 						}"
 						@click="devModeCount"
 					>
-						<ModrinthIcon aria-hidden="true" class="w-6 h-6" />
+						<img :src="nerinthLogo" alt="" class="size-6" />
 					</button>
 					<div v-if="appInfo" class="max-w-[200px]">
 						<p class="m-0">

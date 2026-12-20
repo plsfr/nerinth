@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CompassIcon, PlusIcon, RefreshCwIcon } from '@modrinth/assets'
+import { PlusIcon, RefreshCwIcon } from '@modrinth/assets'
 import {
 	Button,
 	commonMessages,
@@ -30,7 +30,6 @@ const filters = defineModel<string[]>('filters', { required: true })
 
 const emit = defineEmits<{
 	addServer: [event: MouseEvent]
-	browseServers: []
 	refresh: []
 }>()
 
@@ -112,10 +111,6 @@ const refreshLabel = computed(() =>
 		<div class="flex items-center justify-between gap-2">
 			<ToolbarTabs v-model="activeTab" :tabs="tabs" :label="formatMessage(messages.tabsLabel)" />
 			<div v-if="isServersTab && showServerActions" class="ml-auto flex gap-2">
-				<Button type="outlined" size="lg" @click="emit('browseServers')">
-					<CompassIcon aria-hidden="true" />
-					{{ formatMessage(quickplayMessages.browseServers) }}
-				</Button>
 				<Button type="colored" color="brand" size="lg" @click="emit('addServer', $event)">
 					<PlusIcon aria-hidden="true" />
 					{{ formatMessage(quickplayMessages.addServer) }}

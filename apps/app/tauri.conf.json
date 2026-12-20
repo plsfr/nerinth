@@ -9,6 +9,8 @@
 	"bundle": {
 		"active": true,
 		"category": "Game",
+		"publisher": "Nerinth",
+		"licenseFile": "LICENSE",
 		"copyright": "",
 		"targets": "all",
 		"externalBin": [],
@@ -16,7 +18,9 @@
 		"windows": {
 			"nsis": {
 				"installMode": "currentUser",
-				"installerHooks": "./nsis/hooks.nsi"
+				"installerIcon": "icons/icon.ico",
+				"sidebarImage": "nsis/nerinth-sidebar.bmp",
+				"languages": ["English"]
 			}
 		},
 		"longDescription": "",
@@ -56,14 +60,14 @@
 			}
 		]
 	},
-	"productName": "Modrinth App",
+	"productName": "Nerinth",
 	"version": "../app-frontend/package.json",
-	"mainBinaryName": "Modrinth App",
-	"identifier": "ModrinthApp",
+	"mainBinaryName": "Nerinth",
+	"identifier": "app.nerinth.launcher",
 	"plugins": {
 		"deep-link": {
 			"desktop": {
-				"schemes": ["modrinth"]
+				"schemes": ["nerinth"]
 			},
 			"mobile": []
 		}
@@ -78,7 +82,7 @@
 				"fullscreen": false,
 				"height": 800,
 				"resizable": true,
-				"title": "Modrinth App",
+				"title": "Nerinth",
 				"label": "main",
 				"width": 1280,
 				"minHeight": 700,
@@ -100,7 +104,7 @@
 				],
 				"enable": true
 			},
-			"capabilities": ["ads", "core", "plugins"],
+			"capabilities": ["core", "plugins"],
 			"csp": {
 				"default-src": "'self' customprotocol: asset:",
 				"connect-src": "ipc: http://ipc.localhost https://modrinth.com https://*.modrinth.com https://*.nodes.modrinth.com https://*.sentry.io https://api.mclo.gs http://textures.minecraft.net https://textures.minecraft.net https://js.stripe.com https://*.stripe.com wss://*.stripe.com https://*.intercom.io wss://*.intercom.io https://*.intercomcdn.com https://www.intercom-reporting.com https://app.getsentry.com wss://*.nodes.modrinth.com https://*.taila228c5.ts.net https://*.taila228c5.ts.net wss://*.taila228c5.ts.net https://kyros-test3.tail029726.ts.net wss://kyros-test3.tail029726.ts.net https://fill.papermc.io https://api.purpurmc.org 'self' data: blob:",

@@ -4,45 +4,23 @@ import { OverlayScrollbars } from 'overlayscrollbars'
 import { computed, onMounted, onScopeDispose, ref } from 'vue'
 
 import { useTheme } from '@/composables/use-theme'
-import PrideFundraiserBanner from '@/features/campaigns/pride-fundraiser-banner.vue'
 import FriendsList from '@/features/friends/friends-list/index.vue'
 import AccountsCard from '@/features/minecraft-accounts/accounts-card.vue'
 import type { MinecraftAccountsActions } from '@/features/minecraft-accounts/context'
-import NewsSidebar from '@/features/news/news-sidebar.vue'
-import OnboardingChecklist from '@/features/onboarding/checklist.vue'
 import type { ModrinthCredentials } from '@/helpers/mr_auth'
-import { injectOnboardingChecklist } from '@/providers/onboarding-checklist'
 
-import Promotion from './promotion.vue'
-
-const props = defineProps<{
+defineProps<{
 	credentials: ModrinthCredentials | null | undefined
-	hasPlus: boolean
-	showAd: boolean
 	visible: boolean
 	requestSignIn: () => void
 }>()
 
-const emit = defineEmits<{
-	'create-instance': []
-	'login-modrinth': []
-}>()
-
 const { formatMessage } = useVIntl()
 const appTheme = useTheme()
-const { hasLoggedIntoMinecraft, hasLoggedIntoModrinth, showChecklist } = injectOnboardingChecklist()
-const showFriendsList = computed(() => !showChecklist.value || hasLoggedIntoModrinth.value)
 const accounts = ref<InstanceType<typeof AccountsCard> | null>(null)
 const friends = ref<InstanceType<typeof FriendsList> | null>(null)
 const scrollContainer = ref<HTMLElement | null>(null)
 const scrollViewport = ref<HTMLElement | null>(null)
-const upgradeHeight = ref(0)
-const promotionPaddingStyle = computed(() =>
-	props.showAd ? { paddingBottom: `calc(1rem + ${upgradeHeight.value}px)` } : undefined,
-)
-const promotionFadeStyle = computed(() =>
-	props.showAd ? { height: `calc(2rem + ${upgradeHeight.value}px)` } : undefined,
-)
 const { showTopFade, showBottomFade, checkScrollState } = useScrollIndicator(scrollViewport)
 
 let removeScrollbarListener: (() => void) | undefined
@@ -85,7 +63,7 @@ const scrollbarOptions = Object.freeze({
 const messages = defineMessages({
 	playingAs: {
 		id: 'app.sidebar.playing-as',
-		defaultMessage: 'Playing as',
+		defaultMessage: 'Minecraft account',
 	},
 })
 </script>
@@ -104,32 +82,20 @@ const messages = defineMessages({
 				class="app-sidebar-scrollable relative min-h-0 grow shrink"
 				data-overlayscrollbars-initialize
 			>
-				<OnboardingChecklist
-					@create-instance="emit('create-instance')"
-					@login-minecraft="accounts?.login()"
-					@login-modrinth="emit('login-modrinth')"
-				/>
-				<div
-					id="sidebar-teleport-target"
-					class="sidebar-teleport-content empty:hidden"
-					:style="promotionPaddingStyle"
-				></div>
+				<div id="sidebar-teleport-target" class="sidebar-teleport-content empty:hidden"></div>
 				<div
 					class="sidebar-default-content hidden flex-col pb-2 pt-1"
 					:class="{ 'sidebar-enabled': visible }"
 				>
-					<section v-show="hasLoggedIntoMinecraft" class="px-4 py-2">
-						<div class="mb-2 flex h-6 items-center">
-							<h3 class="m-0 min-w-0 truncate text-base font-semibold text-contrast">
-								{{ formatMessage(messages.playingAs) }}
-							</h3>
-						</div>
+					<section aria-label="Minecraft account" class="px-4 py-2">
+						<h2 class="m-0 mb-2 text-sm font-semibold text-contrast">
+							{{ formatMessage(messages.playingAs) }}
+						</h2>
 						<Suspense>
 							<AccountsCard ref="accounts" />
 						</Suspense>
 					</section>
-					<div v-show="hasLoggedIntoMinecraft" class="sidebar-divider" aria-hidden="true" />
-					<section v-show="showFriendsList" class="px-4 py-2">
+					<section v-if="credentials?.user" class="px-4 py-2">
 						<Suspense>
 							<FriendsList
 								ref="friends"
@@ -138,11 +104,6 @@ const messages = defineMessages({
 							/>
 						</Suspense>
 					</section>
-					<div v-show="showFriendsList" class="sidebar-divider" aria-hidden="true" />
-					<PrideFundraiserBanner
-						class="px-4 py-2 after:mt-4 after:block after:border-0 after:border-t after:border-solid after:border-surface-5 after:content-['']"
-					/>
-					<NewsSidebar :style="promotionPaddingStyle" />
 				</div>
 			</div>
 			<div
@@ -152,12 +113,10 @@ const messages = defineMessages({
 			/>
 			<div
 				class="sidebar-scroll-fade pointer-events-none absolute inset-x-0 bottom-0 z-10 h-8 transition-opacity duration-200 motion-reduce:transition-none"
-				:class="showAd || showBottomFade ? 'opacity-100' : 'opacity-0'"
-				:style="promotionFadeStyle"
+				:class="showBottomFade ? 'opacity-100' : 'opacity-0'"
 				aria-hidden="true"
 			/>
 		</div>
-		<Promotion v-if="showAd" @upgrade-height="upgradeHeight = $event" />
 	</div>
 </template>
 

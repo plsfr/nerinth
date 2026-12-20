@@ -41,6 +41,8 @@ export interface BrowseViewStateOptions {
 	environmentOverride?: Readonly<Ref<EnvironmentSearchOverride | undefined>>
 	active?: Readonly<Ref<boolean>>
 	maxResultsOptions?: Readonly<Ref<number[]>>
+	fixedProjectSearch?: { pageSize: number; sort: string }
+	scrollToResultsTop?: () => void
 	displayMode?: Readonly<Ref<BrowseDisplayMode>>
 	initialServerFilters?: FilterValue[]
 	prefetch?: BrowseSearchPrefetchOptions
@@ -90,6 +92,7 @@ export function useBrowseViewState(options: BrowseViewStateOptions): BrowseViewS
 		computed(() => options.tags.value),
 		providedFilters,
 		computed(() => options.environmentOverride?.value),
+		{ fixedSearch: options.fixedProjectSearch },
 	)
 	const { query, maxResults, currentPage: page, overriddenProvidedFilterTypes } = projectSearch
 
@@ -241,7 +244,9 @@ export function useBrowseViewState(options: BrowseViewStateOptions): BrowseViewS
 	watch(
 		projectType,
 		() => {
-			const routeSort = typeof route.query.s === 'string' ? route.query.s : 'relevance'
+			const routeSort =
+				options.fixedProjectSearch?.sort ??
+				(typeof route.query.s === 'string' ? route.query.s : 'relevance')
 			sort.value =
 				sortTypes.value.find((sortType) => sortType.name === routeSort) ??
 				sortTypes.value.find((sortType) => sortType.name === 'relevance') ??
@@ -309,10 +314,15 @@ export function useBrowseViewState(options: BrowseViewStateOptions): BrowseViewS
 		{ immediate: true },
 	)
 
+	function scrollToResultsTop() {
+		if (options.scrollToResultsTop) options.scrollToResultsTop()
+		else window.scrollTo({ top: 0, behavior: 'smooth' })
+	}
+
 	async function setPage(next: number) {
 		page.value = next
 		await nextTick()
-		window.scrollTo({ top: 0, behavior: 'smooth' })
+		scrollToResultsTop()
 	}
 
 	function clearSearch() {
@@ -321,7 +331,7 @@ export function useBrowseViewState(options: BrowseViewStateOptions): BrowseViewS
 	}
 
 	function onFilterChange() {
-		void nextTick(() => window.scrollTo({ top: 0, behavior: 'smooth' }))
+		void nextTick(() => scrollToResultsTop())
 	}
 
 	async function ready() {

@@ -3,12 +3,17 @@
 		v-if="accounts.length === 0"
 		class="card-surface flex flex-col gap-3 bg-button-bg border-surface-5 rounded-xl p-3 shadow-none"
 	>
-		<span>{{ formatMessage(messages.notSignedIn) }}</span>
 		<Button type="colored" color="brand" :disabled="loginDisabled" @click="login()">
 			<LogInIcon v-if="!loginDisabled" />
 			<SpinnerIcon v-else class="animate-spin" />
 			{{ formatMessage(messages.signInToMinecraft) }}
 		</Button>
+		<a
+			href="https://signup.live.com/"
+			class="text-center text-xs font-medium text-secondary hover:text-contrast"
+		>
+			{{ formatMessage(messages.createAccount) }}
+		</a>
 	</div>
 	<TeleportOverflowMenu
 		v-else
@@ -236,14 +241,14 @@ async function setAccount(account: MinecraftCredential) {
 }
 
 async function login() {
+	if (loginDisabled.value) return
 	loginDisabled.value = true
-	const loggedIn = await login_flow().catch(handleSevereError)
-
-	if (loggedIn) {
-		await setAccount(loggedIn)
+	try {
+		const loggedIn = await login_flow().catch(handleSevereError)
+		if (loggedIn) await setAccount(loggedIn)
+	} finally {
+		loginDisabled.value = false
 	}
-
-	loginDisabled.value = false
 }
 
 async function logout(id: string) {
@@ -263,9 +268,9 @@ useAppEvent('process', async (e) => {
 })
 
 const messages = defineMessages({
-	notSignedIn: {
-		id: 'minecraft-account.not-signed-in',
-		defaultMessage: 'Not signed in',
+	createAccount: {
+		id: 'minecraft-account.create-account',
+		defaultMessage: 'Create a Microsoft account',
 	},
 	addAccount: {
 		id: 'minecraft-account.add-account',
@@ -285,7 +290,7 @@ const messages = defineMessages({
 	},
 	signInToMinecraft: {
 		id: 'minecraft-account.sign-in',
-		defaultMessage: 'Sign in to Minecraft',
+		defaultMessage: 'Sign in with Microsoft',
 	},
 })
 </script>

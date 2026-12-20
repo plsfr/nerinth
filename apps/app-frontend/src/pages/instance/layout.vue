@@ -104,7 +104,6 @@ import {
 	BoxesIcon,
 	EditIcon,
 	FolderOpenIcon,
-	ImageIcon,
 	PlayIcon,
 	StopCircleIcon,
 	TerminalSquareIcon,
@@ -565,14 +564,6 @@ const tabs = computed(() => {
 		})
 	}
 
-	if (appSettings.showScreenshotsTabInInstances) {
-		instanceTabs.push({
-			label: formatMessage(messages.screenshotsTab),
-			href: `${basePath.value}/screenshots`,
-			icon: ImageIcon,
-		})
-	}
-
 	if (appSettings.showWorldsTabInInstances) {
 		instanceTabs.push({
 			label: formatMessage(messages.quickplayTab),
@@ -807,14 +798,6 @@ async function browseContent(projectType?: string) {
 	})
 }
 
-async function browseServers() {
-	if (!instance.value || instance.value.content_locked) return
-	await router.push({
-		path: '/browse/server',
-		query: { i: instance.value.id, from: 'worlds' },
-	})
-}
-
 const repairInstance = async () => {
 	const currentInstance = instance.value
 	if (!currentInstance || currentInstance.content_locked) return
@@ -927,7 +910,6 @@ provideInstancePage({
 	playServer: handlePlayServer,
 	openSettings,
 	browseContent,
-	browseServers,
 	reviewSharedInstanceUpdate,
 })
 provideInstanceBackup(() => instance.value!)

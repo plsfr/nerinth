@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CompassIcon, PlusIcon, ServerIcon, WorldIcon } from '@modrinth/assets'
+import { PlusIcon, ServerIcon, WorldIcon } from '@modrinth/assets'
 import {
 	Button,
 	defineMessages,
@@ -189,7 +189,6 @@ function worldKey(world: World) {
 				:show-server-actions="serverWorlds.length > 0"
 				:refreshing="refreshing"
 				@add-server="addServerModal?.show($event)"
-				@browse-servers="instancePage.browseServers"
 				@refresh="refresh"
 			/>
 			<div v-if="activeWorlds.length > 0" class="flex w-full flex-col gap-2">
@@ -232,10 +231,6 @@ function worldKey(world: World) {
 					<Button type="outlined" size="lg" @click="addServerModal?.show($event)">
 						<PlusIcon aria-hidden="true" />
 						{{ formatMessage(quickplayMessages.addServer) }}
-					</Button>
-					<Button type="colored" color="brand" size="lg" @click="instancePage.browseServers">
-						<CompassIcon aria-hidden="true" />
-						{{ formatMessage(quickplayMessages.browseServers) }}
 					</Button>
 				</template>
 			</EmptyState>

@@ -49,9 +49,6 @@ export function useAppBrowseTargets({
 		return false
 	}
 
-	if (server.isFromWorlds.value && route.params.projectType !== 'server') {
-		void router.replace({ path: '/browse/server', query: route.query })
-	}
 	allowedInSetup(projectType.value)
 
 	watch(

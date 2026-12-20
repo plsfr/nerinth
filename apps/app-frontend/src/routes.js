@@ -13,48 +13,7 @@ export default new createRouter({
 				manualScroll: true,
 			},
 		},
-		{
-			path: '/hosting/manage/',
-			name: 'Servers',
-			component: () => import('@/platform/adapters/hosting/servers-page.vue'),
-		},
-		{
-			path: '/hosting/manage/:id',
-			name: 'ServerManage',
-			component: () => import('@/platform/adapters/hosting/manage/layout.vue'),
-			children: [
-				{
-					path: 'play',
-					name: 'ServerManagePlay',
-					component: () => import('@/platform/adapters/hosting/manage/play-page.vue'),
-				},
-				{
-					path: '',
-					name: 'ServerManageOverview',
-					component: () => import('@/platform/adapters/hosting/manage/overview-page.vue'),
-				},
-				{
-					path: 'content',
-					name: 'ServerManageContent',
-					component: () => import('@/platform/adapters/hosting/manage/content-page.vue'),
-				},
-				{
-					path: 'files',
-					name: 'ServerManageFiles',
-					component: () => import('@/platform/adapters/hosting/manage/files-page.vue'),
-				},
-				{
-					path: 'backups',
-					name: 'ServerManageBackups',
-					component: () => import('@/platform/adapters/hosting/manage/backups-page.vue'),
-				},
-				{
-					path: 'access',
-					name: 'ServerManageAccess',
-					component: () => import('@/platform/adapters/hosting/manage/access-page.vue'),
-				},
-			],
-		},
+		{ path: '/browse/server', redirect: '/browse/modpack' },
 		{
 			path: '/browse/:projectType',
 			name: 'Discover content',
@@ -67,11 +26,6 @@ export default new createRouter({
 			path: '/skins',
 			name: 'Skin selector',
 			component: () => import('@/pages/Skins.vue'),
-		},
-		{
-			path: '/screenshots',
-			name: 'Screenshots',
-			component: () => import('@/pages/Screenshots.vue'),
 		},
 		{
 			path: '/user/:user/:projectType?',
@@ -149,11 +103,6 @@ export default new createRouter({
 					path: 'files',
 					name: 'InstanceFiles',
 					component: () => import('@/pages/instance/files/index.vue'),
-				},
-				{
-					path: 'screenshots',
-					name: 'InstanceScreenshots',
-					component: () => import('@/pages/instance/screenshots/index.vue'),
 				},
 				{
 					path: 'logs',

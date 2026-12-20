@@ -1,13 +1,6 @@
-<picture>
-	<source media="(prefers-color-scheme: light)" srcset="../../.github/assets/app_cover_light.png">
-	<img alt="Modrinth App Cover" src="../../.github/assets/app_cover.png">
-</picture>
+# Nerinth
 
-## Modrinth App
-
-The Modrinth App is a desktop application for managing your Minecraft mods. It is built with [Tauri](https://tauri.app/) and [Vue](https://vuejs.org/).
-
-If you're not a developer and you've stumbled upon this repository, you can download the latest release of the app from the [Modrinth website](https://modrinth.com/app).
+Nerinth is a monochrome Minecraft Java Edition launcher forked from [Modrinth App](https://github.com/modrinth/code) at `b3371db`. Discover Content uses the upstream catalog API. See [LICENSE](LICENSE) and the [upstream copying guidelines](../../COPYING.md).
 
 ## Development
 
@@ -30,3 +23,15 @@ pnpm app:dev
 ```
 
 You should now have a development build of the app running with hot-reloading enabled. Any changes you make to the code will automatically refresh the app.
+
+### Windows x64 release
+
+Install a JDK 17 and the Visual Studio C++ Build Tools with a Windows SDK. Set `JAVA_HOME` to the JDK directory. From the repository root, copy `packages/app-lib/.env.prod` to `packages/app-lib/.env` and run the following commands.
+
+```powershell
+$env:SQLX_OFFLINE = 'true'
+pnpm install --frozen-lockfile
+pnpm --dir apps/app run build --bundles nsis
+```
+
+The executable is built in `target/release`. The NSIS installer is built in `target/release/bundle/nsis`.

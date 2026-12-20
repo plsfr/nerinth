@@ -443,10 +443,13 @@ export function useSearch(
 	tags: Ref<Tags>,
 	providedFilters: Ref<FilterValue[]>,
 	environmentOverride: Ref<EnvironmentSearchOverride | undefined> = ref(undefined),
-	{ readRouteQuery = true }: { readRouteQuery?: boolean } = {},
+	{
+		readRouteQuery = true,
+		fixedSearch,
+	}: { readRouteQuery?: boolean; fixedSearch?: { pageSize: number; sort: string } } = {},
 ) {
 	const query = ref('')
-	const maxResults = ref(20)
+	const maxResults = ref(fixedSearch?.pageSize ?? 20)
 
 	const sortTypes: readonly SortType[] = readonly([
 		{ display: 'Relevance', name: 'relevance' },
@@ -456,7 +459,8 @@ export function useSearch(
 		{ display: 'Date updated', name: 'updated' },
 	])
 
-	const currentSortType: Ref<SortType> = ref(sortTypes[0])
+	const defaultSort = sortTypes.find((sort) => sort.name === fixedSearch?.sort) ?? sortTypes[0]
+	const currentSortType: Ref<SortType> = ref(defaultSort)
 
 	const route = useRoute()
 	const currentPage = ref(1)
@@ -1074,11 +1078,13 @@ export function useSearch(
 			}
 		})
 		loadQueryParam(['s'], (sort) => {
-			currentSortType.value = sortTypes.find((sortType) => sortType.name === sort) ?? sortTypes[0]
+			if (!fixedSearch) {
+				currentSortType.value = sortTypes.find((sortType) => sortType.name === sort) ?? defaultSort
+			}
 			readParams.add('s')
 		})
 		loadQueryParam(['m'], (count) => {
-			maxResults.value = Number(count)
+			if (!fixedSearch) maxResults.value = Number(count)
 			readParams.add('m')
 		})
 		loadQueryParam(['o'], (offset) => {
@@ -1167,10 +1173,10 @@ export function useSearch(
 			}
 		})
 
-		if (currentSortType.value.name !== 'relevance') {
+		if (!fixedSearch && currentSortType.value.name !== 'relevance') {
 			items.s = [currentSortType.value.name]
 		}
-		if (maxResults.value !== 20) {
+		if (!fixedSearch && maxResults.value !== 20) {
 			items.m = [String(maxResults.value)]
 		}
 		if (currentPage.value > 1) {

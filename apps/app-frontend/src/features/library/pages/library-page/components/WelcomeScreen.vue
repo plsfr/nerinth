@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ImportIcon, PlusIcon } from '@modrinth/assets'
-import { Button, defineMessages, IntlFormatted, useVIntl } from '@modrinth/ui'
+import { Button, defineMessages, useVIntl } from '@modrinth/ui'
 import { useEventListener, useOnline } from '@vueuse/core'
 
-import modrinthSocialIcon from '@/assets/welcome/modrinth-social-icon.png'
+import nerinthLogo from '@/assets/nerinth.svg?url'
 import { injectInstanceCreation } from '@/features/instances/instance-creation-context'
 
 const instanceCreation = injectInstanceCreation()
@@ -14,23 +14,15 @@ const { formatMessage } = useVIntl()
 const messages = defineMessages({
 	welcomeTitle: {
 		id: 'app.welcome-screen.title',
-		defaultMessage: 'Welcome to Modrinth',
-	},
-	welcomeDescription: {
-		id: 'app.welcome-screen.description',
-		defaultMessage: 'Ready to start playing?',
+		defaultMessage: 'Welcome to Nerinth',
 	},
 	createInstance: {
 		id: 'app.welcome-screen.create-instance',
 		defaultMessage: 'Create an instance',
 	},
-	quickCreateHint: {
-		id: 'app.welcome-screen.quick-create-hint',
-		defaultMessage: 'Press <shortcut>N</shortcut> to quick create an instance',
-	},
 	importPrompt: {
 		id: 'app.welcome-screen.import-prompt',
-		defaultMessage: 'Escaping another launcher?',
+		defaultMessage: 'Already have an instance?',
 	},
 	importFromLauncher: {
 		id: 'app.welcome-screen.import-from-launcher',
@@ -68,15 +60,12 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
 					aria-hidden="true"
 				/>
 				<div class="size-[6.25rem]">
-					<img :src="modrinthSocialIcon" alt="" class="pointer-events-none size-full" />
+					<img :src="nerinthLogo" alt="" class="pointer-events-none size-full" />
 				</div>
 				<div class="flex flex-col items-center gap-2">
 					<h1 class="m-0 flex items-center gap-2 text-2xl font-semibold leading-8 text-contrast">
 						{{ formatMessage(messages.welcomeTitle) }}
 					</h1>
-					<p class="m-0 text-center text-base leading-6 text-primary">
-						{{ formatMessage(messages.welcomeDescription) }}
-					</p>
 				</div>
 				<div class="flex w-72 flex-col items-center gap-4">
 					<Button
@@ -89,17 +78,6 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
 						<PlusIcon aria-hidden="true" />
 						{{ formatMessage(messages.createInstance) }}
 					</Button>
-					<span class="flex items-center gap-1 text-sm leading-5 text-secondary">
-						<IntlFormatted :message-id="messages.quickCreateHint">
-							<template #shortcut="{ children }">
-								<kbd
-									class="inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-surface-5 bg-surface-4 px-1 text-xs font-normal leading-4 text-primary"
-								>
-									<component :is="() => children" />
-								</kbd>
-							</template>
-						</IntlFormatted>
-					</span>
 				</div>
 			</div>
 		</div>

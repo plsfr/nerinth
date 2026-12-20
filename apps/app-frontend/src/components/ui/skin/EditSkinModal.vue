@@ -15,12 +15,12 @@
 					:ears-loader="getSkinEars"
 					:cape-src="selectedCapeTexture"
 					framing="modal"
+					class="nerinth-skin-editor-preview"
 					:initial-rotation="Math.PI / 8"
-					class="h-full w-full"
 				/>
 			</div>
 
-			<div class="flex flex-col gap-4 w-full min-h-[20rem] min-w-52">
+			<div class="nerinth-skin-chrome flex flex-col gap-4 w-full min-h-[20rem] min-w-52">
 				<section v-if="mode === 'edit' && canEditTextureAndModel">
 					<h2 class="text-base font-semibold mb-2">{{ formatMessage(messages.textureSection) }}</h2>
 					<Button @click="openTextureFileBrowser">
@@ -79,7 +79,7 @@
 		</div>
 
 		<template #actions>
-			<div class="flex gap-2 justify-end">
+			<div class="nerinth-skin-chrome flex gap-2 justify-end">
 				<Button type="outlined" :disabled="isSaving" @click="hide">
 					<XIcon />{{ formatMessage(commonMessages.cancelButton) }}
 				</Button>
@@ -421,8 +421,9 @@ async function save() {
 				selectedCape.value,
 				true,
 			)
+			await equip_skin(addedSkin)
 			emit('saved', {
-				applied: false,
+				applied: true,
 				skin: addedSkin,
 			})
 		} else {

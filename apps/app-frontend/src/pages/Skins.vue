@@ -3,24 +3,16 @@ import {
 	CheckIcon,
 	EditIcon,
 	EyeIcon,
-	InfoIcon,
 	PlusIcon,
 	RotateCounterClockwiseIcon,
-	SearchIcon,
-	ShirtIcon,
 	SpinnerIcon,
 	UploadIcon,
-	WindowsIcon,
 } from '@modrinth/assets'
 import {
 	Button,
 	commonMessages,
-	ConfirmModal,
 	defineMessages,
-	injectAuth,
-	injectModrinthClient,
 	injectNotificationManager,
-	Input,
 	SkinPreviewRenderer,
 	Toggle,
 	useFileDropTarget,
@@ -35,17 +27,13 @@ import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vu
 import EarsModIcon from '@/assets/skins/ears-mod.png'
 import EditSkinModal from '@/components/ui/skin/EditSkinModal.vue'
 import { skinMessages } from '@/components/ui/skin/messages'
-import VirtualSkinSectionList from '@/components/ui/skin/VirtualSkinSectionList.vue'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
-import { handleSevereError } from '@/composables/use-error.js'
 import { injectMinecraftAccounts } from '@/features/minecraft-accounts/context'
 import { deleteLegacySkinPreviewStorage } from '@/features/skins/legacy-preview-storage'
-import { check_reachable, get_default_user, login as login_flow, users } from '@/helpers/auth'
+import { check_reachable, get_default_user, users } from '@/helpers/auth'
 import type { Cape, Skin, SkinTextureUrl } from '@/helpers/skins.ts'
 import {
 	equip_skin,
-	filterDefaultSkins,
-	filterSavedSkins,
 	flush_pending_skin_change,
 	flush_pending_skin_change_for_profile,
 	get_available_capes,
@@ -53,92 +41,13 @@ import {
 	get_dragged_skin_data,
 	get_normalized_skin_texture,
 	normalize_skin_texture,
-	remove_custom_skin,
 	save_custom_skin,
-	set_custom_skin_order,
 } from '@/helpers/skins.ts'
-import { hasPride26Badge } from '@/helpers/user-campaigns.ts'
 import { getSkinEars } from '@/platform/app-lib/skins/commands'
-import { useRootBreadcrumb } from '@/shared/breadcrumbs'
-import { appMessages } from '@/utils/app-messages'
-
-useRootBreadcrumb({
-	slot: 'root',
-	id: 'skins',
-	label: 'Skin selector',
-	to: '/skins',
-	visual: { type: 'icon', component: ShirtIcon },
-})
 
 const PENDING_SKIN_REFRESH_DELAY_MS = 11_000
-const DEFAULT_SKIN_SECTION_SORT_ORDER = ['Default skins', 'Modrinth Pride']
 const EARS_NOTICE_PLACEHOLDER = '__EARS_MOD_NAME__'
 const messages = defineMessages({
-	modrinthPrideSection: {
-		id: 'app.skins.section.modrinth-pride',
-		defaultMessage: 'Modrinth Pride',
-	},
-	modrinthPrideTooltip: {
-		id: 'app.skins.section.modrinth-pride.tooltip',
-		defaultMessage:
-			'You received these skins for donating to a Modrinth Pride fundraiser during Pride Month.',
-	},
-	modrinthSection: {
-		id: 'app.skins.section.modrinth',
-		defaultMessage: 'Modrinth',
-	},
-	defaultSkinsSection: {
-		id: 'app.skins.section.default-skins',
-		defaultMessage: 'Default skins',
-	},
-	mineconEarth2017Section: {
-		id: 'app.skins.section.minecon-earth-2017',
-		defaultMessage: 'MINECON Earth 2017',
-	},
-	buildersAndBiomesSection: {
-		id: 'app.skins.section.builders-and-biomes',
-		defaultMessage: 'Builders & Biomes',
-	},
-	stridingHeroSection: {
-		id: 'app.skins.section.striding-hero',
-		defaultMessage: 'Striding Hero',
-	},
-	theGardenAwakensSection: {
-		id: 'app.skins.section.the-garden-awakens',
-		defaultMessage: 'The Garden Awakens',
-	},
-	chaseTheSkiesSection: {
-		id: 'app.skins.section.chase-the-skies',
-		defaultMessage: 'Chase the Skies',
-	},
-	theCopperAgeSection: {
-		id: 'app.skins.section.the-copper-age',
-		defaultMessage: 'The Copper Age',
-	},
-	mountsOfMayhemSection: {
-		id: 'app.skins.section.mounts-of-mayhem',
-		defaultMessage: 'Mounts of Mayhem',
-	},
-	tinyTakeoverSection: {
-		id: 'app.skins.section.tiny-takeover',
-		defaultMessage: 'Tiny Takeover',
-	},
-	chaosCubedSection: {
-		id: 'app.skins.section.chaos-cubed',
-		defaultMessage: 'Chaos Cubed',
-	},
-	dungeonsHeroSection: {
-		id: 'app.skins.section.dungeons-hero',
-		defaultMessage: 'Dungeons Hero',
-	},
-	dungeonsIIHeroSection: {
-		id: 'app.skins.section.dungeons-ii-hero',
-		defaultMessage: 'Dungeons II Hero',
-	},
-	wildernessBoundSection: {
-		id: 'app.skins.section.wilderness-bound',
-		defaultMessage: 'Wilderness Bound',
-	},
 	rateLimitTitle: {
 		id: 'app.skins.rate-limit.title',
 		defaultMessage: 'Slow down!',
@@ -163,14 +72,6 @@ const messages = defineMessages({
 	reorderSkinErrorText: {
 		id: 'app.skins.reorder-error.text',
 		defaultMessage: 'Your skin order could not be saved.',
-	},
-	deleteSkinTitle: {
-		id: 'app.skins.delete-modal.title',
-		defaultMessage: 'Are you sure you want to delete this skin?',
-	},
-	deleteSkinDescription: {
-		id: 'app.skins.delete-modal.description',
-		defaultMessage: 'This will permanently delete the selected skin. This action cannot be undone.',
 	},
 	previewingBadge: {
 		id: 'app.skins.previewing-badge',
@@ -200,22 +101,6 @@ const messages = defineMessages({
 		id: 'app.skins.toggle-ears-features-on',
 		defaultMessage: 'Toggle on',
 	},
-	demoTitle: {
-		id: 'app.skins.demo.title',
-		defaultMessage: 'Editing with a demo account',
-	},
-	demoDescription: {
-		id: 'app.skins.demo.description',
-		defaultMessage: 'Sign in to your Minecraft account to save and apply skins!',
-	},
-	signInButton: {
-		id: 'app.skins.sign-in.button',
-		defaultMessage: 'Sign in to Microsoft',
-	},
-	searchPlaceholder: {
-		id: 'app.skins.search-placeholder',
-		defaultMessage: 'Search skins',
-	},
 	dropToAddSkin: {
 		id: 'app.skins.drop-to-add',
 		defaultMessage: 'Drop a skin file to add it',
@@ -224,13 +109,10 @@ const messages = defineMessages({
 
 const editSkinModal = useTemplateRef('editSkinModal')
 const skinDropTarget = useTemplateRef<HTMLElement>('skinDropTarget')
-const skinSearch = ref('')
 
 const { formatMessage } = useVIntl()
 const notifications = injectNotificationManager()
 const { addNotification, handleError } = notifications
-const auth = injectAuth()
-const client = injectModrinthClient()
 
 const appSettings = useAppSettings()
 const skins = ref<Skin[]>([])
@@ -269,14 +151,6 @@ const earsFeatureNoticeParts = computed(() => {
 	}
 })
 
-const savedSkins = computed(() => {
-	try {
-		return filterSavedSkins(skins.value)
-	} catch (error) {
-		handleError(error as Error)
-		return []
-	}
-})
 const authServerQuery = useQuery({
 	queryKey: ['authServerReachability'],
 	queryFn: async () => {
@@ -287,44 +161,6 @@ const authServerQuery = useQuery({
 	retry: false,
 	refetchOnWindowFocus: false,
 })
-const { data: modrinthUser } = useQuery({
-	queryKey: computed(() => ['authenticated-user', 'campaigns', auth.user.value?.id]),
-	queryFn: () => client.labrinth.users_v3.getAuthenticated(),
-	enabled: () => !!auth.session_token.value,
-	retry: false,
-})
-const hasModrinthPrideCampaign = computed(
-	() => !!auth.session_token.value && hasPride26Badge(modrinthUser.value?.campaigns?.pride_26),
-)
-const defaultSkins = computed(() =>
-	filterDefaultSkins(skins.value).filter(
-		(skin) => skin.section !== 'Modrinth Pride' || hasModrinthPrideCampaign.value,
-	),
-)
-const defaultSkinSections = computed(() => {
-	const sections = new Map<string, Skin[]>()
-
-	for (const skin of defaultSkins.value) {
-		const section = skin.section ?? 'Default skins'
-		const sectionSkins = sections.get(section)
-
-		if (sectionSkins) {
-			sectionSkins.push(skin)
-		} else {
-			sections.set(section, [skin])
-		}
-	}
-
-	return Array.from(sections, ([section, skins]) => ({
-		section,
-		title: getDefaultSkinSectionTitle(section),
-		infoTooltip: getDefaultSkinSectionInfoTooltip(section),
-		skins,
-	})).sort(
-		(a, b) => getDefaultSkinSectionSortIndex(a.section) - getDefaultSkinSectionSortIndex(b.section),
-	)
-})
-
 const currentCape = computed(() => {
 	if (selectedSkin.value?.cape_id) {
 		const overrideCape = capes.value.find((c) => c.id === selectedSkin.value?.cape_id)
@@ -367,32 +203,6 @@ const hasPendingSkinChange = computed(
 let userCheckInterval: number | null = null
 let pendingSkinRefreshTimeout: number | null = null
 let isUnmounted = false
-
-const deleteSkinModal = ref()
-const skinToDelete = ref<Skin | null>(null)
-
-function confirmDeleteSkin(skin: Skin) {
-	if (isSkinManagementReadOnly.value) return
-
-	skinToDelete.value = skin
-	deleteSkinModal.value?.show()
-}
-
-async function deleteSkin() {
-	if (isSkinManagementReadOnly.value) return
-
-	const deletedSkin = skinToDelete.value
-	if (!deletedSkin) return
-
-	try {
-		await remove_custom_skin(deletedSkin)
-		removeLocalSkin(deletedSkin)
-	} catch (error) {
-		handleError(error as Error)
-	} finally {
-		skinToDelete.value = null
-	}
-}
 
 async function loadCapes() {
 	try {
@@ -471,14 +281,6 @@ function skinsMatchIgnoringSource(a?: Skin | null, b?: Skin | null) {
 	)
 }
 
-function isSkinSelected(skin: Skin) {
-	return skinsMatch(selectedSkin.value, skin)
-}
-
-function isSkinActive(skin: Skin) {
-	return hasPendingSkinChange.value && skinsMatch(originalSelectedSkin.value, skin)
-}
-
 function getErrorMessage(error: unknown) {
 	if (error instanceof Error) return error.message
 	if (
@@ -497,83 +299,10 @@ function isMinecraftSkinRateLimitError(error: unknown) {
 	return message.includes('429 Too Many Requests') || message.includes('client error (429')
 }
 
-function getDefaultSkinSectionTitle(section?: string) {
-	switch (section) {
-		case 'Modrinth Pride':
-			return formatMessage(messages.modrinthPrideSection)
-		case 'Modrinth':
-			return formatMessage(messages.modrinthSection)
-		case 'MINECON Earth 2017':
-			return formatMessage(messages.mineconEarth2017Section)
-		case 'Builders & Biomes':
-			return formatMessage(messages.buildersAndBiomesSection)
-		case 'Striding Hero':
-			return formatMessage(messages.stridingHeroSection)
-		case 'The Garden Awakens':
-			return formatMessage(messages.theGardenAwakensSection)
-		case 'Chase the Skies':
-			return formatMessage(messages.chaseTheSkiesSection)
-		case 'The Copper Age':
-			return formatMessage(messages.theCopperAgeSection)
-		case 'Mounts of Mayhem':
-			return formatMessage(messages.mountsOfMayhemSection)
-		case 'Tiny Takeover':
-			return formatMessage(messages.tinyTakeoverSection)
-		case 'Chaos Cubed':
-			return formatMessage(messages.chaosCubedSection)
-		case 'Dungeons Hero':
-			return formatMessage(messages.dungeonsHeroSection)
-		case 'Dungeons II Hero':
-			return formatMessage(messages.dungeonsIIHeroSection)
-		case 'Wilderness Bound':
-			return formatMessage(messages.wildernessBoundSection)
-		case 'Default skins':
-			return formatMessage(messages.defaultSkinsSection)
-		default:
-			return section ?? formatMessage(messages.defaultSkinsSection)
-	}
-}
-
-function getDefaultSkinSectionInfoTooltip(section: string) {
-	switch (section) {
-		case 'Modrinth Pride':
-			return formatMessage(messages.modrinthPrideTooltip)
-		default:
-			return undefined
-	}
-}
-
-function getDefaultSkinSectionSortIndex(section: string) {
-	const index = DEFAULT_SKIN_SECTION_SORT_ORDER.indexOf(section)
-	return index === -1 ? DEFAULT_SKIN_SECTION_SORT_ORDER.length : index
-}
-
-function changeSkin(newSkin: Skin) {
-	if (isSkinManagementReadOnly.value) return
-
-	selectedSkin.value = newSkin
-}
-
 function resetSelectedSkin() {
 	selectedSkin.value =
 		skins.value.find((skin) => skinsMatch(skin, originalSelectedSkin.value)) ??
 		originalSelectedSkin.value
-}
-
-function removeLocalSkin(deletedSkin: Skin) {
-	const nextSkins = skins.value.filter((skin) => !skinsMatch(skin, deletedSkin))
-	skins.value = nextSkins
-
-	if (selectedSkin.value && skinsMatch(selectedSkin.value, deletedSkin)) {
-		selectedSkin.value =
-			nextSkins.find((skin) => skinsMatch(skin, originalSelectedSkin.value)) ??
-			nextSkins.find((skin) => skin.is_equipped) ??
-			null
-	}
-
-	if (originalSelectedSkin.value && skinsMatch(originalSelectedSkin.value, deletedSkin)) {
-		originalSelectedSkin.value = nextSkins.find((skin) => skin.is_equipped) ?? null
-	}
 }
 
 function setLocallyEquippedSkin(skinToApply: Skin) {
@@ -652,45 +381,6 @@ function updateLocalSkin(savedSkin: Skin, applied: boolean, previousSkin?: Skin)
 		if (replacesOriginalSkin) {
 			originalSelectedSkin.value = locallySavedSkin
 		}
-	}
-}
-
-async function reorderSavedSkins(orderedSkins: Skin[]) {
-	const previousSkins = skins.value
-	const previousSelectedSkin = selectedSkin.value
-	const previousOriginalSelectedSkin = originalSelectedSkin.value
-	const orderedTextureKeys = orderedSkins.map((skin) => skin.texture_key)
-	const orderedTextureKeySet = new Set(orderedTextureKeys)
-	const remainingSavedSkins = previousSkins.filter(
-		(skin) => skin.source !== 'default' && !orderedTextureKeySet.has(skin.texture_key),
-	)
-	const defaultSkins = previousSkins.filter((skin) => skin.source === 'default')
-	const nextSavedSkins = [...orderedSkins, ...remainingSavedSkins]
-
-	skins.value = [...nextSavedSkins, ...defaultSkins]
-
-	try {
-		const persistedSavedSkins = await preserveExternalSkins(nextSavedSkins)
-
-		if (persistedSavedSkins.some((skin, index) => skin !== nextSavedSkins[index])) {
-			skins.value = [...persistedSavedSkins, ...defaultSkins]
-		}
-
-		await set_custom_skin_order(
-			persistedSavedSkins
-				.filter((skin) => skin.source === 'custom')
-				.map((skin) => skin.texture_key),
-		)
-	} catch (error) {
-		skins.value = previousSkins
-		selectedSkin.value = previousSelectedSkin
-		originalSelectedSkin.value = previousOriginalSelectedSkin
-		addNotification({
-			type: 'error',
-			title: formatMessage(messages.reorderSkinErrorTitle),
-			text: error instanceof Error ? error.message : formatMessage(messages.reorderSkinErrorText),
-		})
-		await loadSkins()
 	}
 }
 
@@ -822,17 +512,6 @@ async function loadCurrentUser() {
 	}
 }
 
-async function login() {
-	minecraftAccounts.value?.setLoginDisabled(true)
-	const loggedIn = await login_flow().catch(handleSevereError)
-
-	if (loggedIn && minecraftAccounts.value) {
-		await minecraftAccounts.value.refreshValues()
-	}
-
-	minecraftAccounts.value?.setLoginDisabled(false)
-}
-
 async function openAddSkinFileBrowser() {
 	if (isSkinManagementReadOnly.value) return
 
@@ -960,197 +639,103 @@ await loadSkins()
 		@saved="onSkinSaved"
 		@deleted="() => loadSkins()"
 	/>
-	<ConfirmModal
-		ref="deleteSkinModal"
-		:title="formatMessage(messages.deleteSkinTitle)"
-		:description="formatMessage(messages.deleteSkinDescription)"
-		:proceed-label="formatMessage(commonMessages.deleteLabel)"
-		@proceed="deleteSkin"
-	/>
 
-	<div class="skin-layout box-border grow p-6">
-		<div class="sticky top-6 self-start">
-			<h1 class="m-0 text-2xl font-semibold text-contrast flex items-center gap-2">
-				{{ formatMessage(appMessages.skinSelectorLabel) }}
-			</h1>
-			<div
-				class="ml-5 mt-3 flex h-[calc(80vh-1rem)] items-center justify-center max-[700px]:h-[calc(50vh-1rem)]"
+	<div
+		ref="skinDropTarget"
+		class="relative mx-auto box-border flex w-full max-w-6xl flex-col items-center gap-3 px-6 pb-6"
+		@dragenter="skinDropTargetProps.onDragenter"
+		@dragover="skinDropTargetProps.onDragover"
+		@dragleave="skinDropTargetProps.onDragleave"
+		@drop="skinDropTargetProps.onDrop"
+	>
+		<div class="nerinth-skin-preview w-full max-w-4xl">
+			<SkinPreviewRenderer
+				:cape-src="capeTexture"
+				:texture-src="skinTexture || ''"
+				:ears-texture-src="selectedSkin?.texture"
+				:ears-loader="getSkinEars"
+				:variant="skinVariant"
+				:nametag="skinNametag"
+				:initial-rotation="Math.PI / 8"
+				:fit-padding="{
+					top: skinNametag || hasPendingSkinChange ? 0.18 : 0.075,
+					right: 0.08,
+					bottom: 0.075,
+					left: 0.08,
+				}"
+				:ears-enabled="earsFeaturesEnabled"
+				@ears-features-detected="selectedSkinHasEarsFeatures = $event"
 			>
-				<SkinPreviewRenderer
-					:cape-src="capeTexture"
-					:texture-src="skinTexture || ''"
-					:ears-texture-src="selectedSkin?.texture"
-					:ears-loader="getSkinEars"
-					:variant="skinVariant"
-					:nametag="skinNametag"
-					:initial-rotation="Math.PI / 8"
-					:ears-enabled="earsFeaturesEnabled"
-					@ears-features-detected="selectedSkinHasEarsFeatures = $event"
-				>
-					<template v-if="hasPendingSkinChange" #nametag-badge>
-						<div
-							class="flex items-center justify-center gap-1.5 rounded-full border border-brand-blue bg-bg-blue px-3 py-1 text-base font-semibold leading-6 text-brand-blue"
-						>
-							<EyeIcon class="size-5 shrink-0" />
-							{{ formatMessage(messages.previewingBadge) }}
-						</div>
-					</template>
-					<template #subtitle>
-						<div
-							class="skin-preview-subtitle flex w-full flex-col items-center gap-6"
-							:class="{ 'has-ears-features': selectedSkinHasEarsFeatures }"
-						>
-							<div
-								v-if="hasPendingSkinChange"
-								class="skin-preview-actions flex w-full items-center justify-center gap-1.5"
-								:class="selectedSkinHasEarsFeatures ? 'flex-nowrap' : 'flex-wrap'"
-							>
-								<Button
-									v-tooltip="
-										selectedSkinHasEarsFeatures
-											? formatMessage(commonMessages.resetButton)
-											: undefined
-									"
-									type="base"
-									size="lg"
-									class="skin-preview-action-button"
-									:disabled="isApplyingSkin || isSkinManagementReadOnly"
-									:aria-label="formatMessage(commonMessages.resetButton)"
-									@click="resetSelectedSkin"
-								>
-									<RotateCounterClockwiseIcon />
-									<span class="skin-preview-action-label">
-										{{ formatMessage(commonMessages.resetButton) }}
-									</span>
-								</Button>
-								<Button
-									v-tooltip="
-										!currentUser
-											? formatMessage(messages.demoApplyTooltip)
-											: selectedSkinHasEarsFeatures
-												? formatMessage(messages.applyButton)
-												: undefined
-									"
-									type="colored"
-									color="brand"
-									size="lg"
-									class="skin-preview-action-button"
-									:disabled="!currentUser || isApplyingSkin || isSkinManagementReadOnly"
-									:aria-label="formatMessage(messages.applyButton)"
-									@click="applySelectedSkin"
-								>
-									<SpinnerIcon v-if="isApplyingSkin" class="animate-spin" />
-									<CheckIcon v-else />
-									<span class="skin-preview-action-label">
-										{{ formatMessage(messages.applyButton) }}
-									</span>
-								</Button>
-							</div>
-							<Button
-								v-else
-								type="base"
-								size="lg"
-								:disabled="!selectedSkin || isSkinManagementReadOnly"
-								@click="(e: MouseEvent) => selectedSkin && editSkinModal?.show(e, selectedSkin)"
-							>
-								<EditIcon />
-								{{ formatMessage(messages.editSkinButton) }}
-							</Button>
-
-							<div
-								v-if="selectedSkinHasEarsFeatures"
-								class="ears-feature-notice box-border flex w-full max-w-[340px] items-center justify-center gap-1.5 px-2"
-							>
-								<div class="ears-feature-copy flex min-w-0 flex-1 items-center gap-1.5">
-									<img
-										:src="EarsModIcon"
-										alt=""
-										class="size-10 shrink-0 rounded-[7px] border border-surface-5 object-cover"
-									/>
-									<p
-										class="ears-feature-description m-0 min-w-0 flex-1 text-sm font-medium leading-5 text-primary"
-									>
-										{{ earsFeatureNoticeParts.before
-										}}<router-link
-											v-if="earsFeatureNoticeParts.hasEarsLink"
-											to="/project/mfzaZK3Z"
-											class="text-inherit underline"
-											>Ears</router-link
-										>{{ earsFeatureNoticeParts.after }}
-									</p>
-									<router-link
-										to="/project/mfzaZK3Z"
-										class="ears-feature-compact-label hidden min-w-0 flex-1 text-sm font-medium leading-5 text-primary underline"
-										>Ears</router-link
-									>
-								</div>
-								<Button
-									type="outlined"
-									size="lg"
-									class="ears-feature-toggle-button shadow-md"
-									:aria-pressed="earsFeaturesEnabled"
-									:aria-label="
-										formatMessage(
-											earsFeaturesEnabled
-												? messages.toggleEarsFeaturesOff
-												: messages.toggleEarsFeaturesOn,
-										)
-									"
-									@click="earsFeaturesEnabled = !earsFeaturesEnabled"
-								>
-									{{
-										formatMessage(
-											earsFeaturesEnabled
-												? messages.toggleEarsFeaturesOff
-												: messages.toggleEarsFeaturesOn,
-										)
-									}}
-								</Button>
-								<Toggle
-									v-model="earsFeaturesEnabled"
-									v-tooltip="
-										formatMessage(
-											earsFeaturesEnabled
-												? messages.toggleEarsFeaturesOff
-												: messages.toggleEarsFeaturesOn,
-										)
-									"
-									small
-									class="ears-feature-toggle-switch"
-								/>
-							</div>
-						</div>
-					</template>
-				</SkinPreviewRenderer>
-			</div>
+				<template v-if="hasPendingSkinChange" #nametag-badge>
+					<div
+						class="flex items-center justify-center gap-1.5 rounded-full border border-surface-5 bg-surface-3 px-3 py-1 text-base font-semibold leading-6 text-contrast"
+					>
+						<EyeIcon class="size-5 shrink-0" />
+						{{ formatMessage(messages.previewingBadge) }}
+					</div>
+				</template>
+			</SkinPreviewRenderer>
 		</div>
-
 		<div
-			ref="skinDropTarget"
-			class="relative flex flex-col gap-4"
-			@dragenter="skinDropTargetProps.onDragenter"
-			@dragover="skinDropTargetProps.onDragover"
-			@dragleave="skinDropTargetProps.onDragleave"
-			@drop="skinDropTargetProps.onDrop"
+			class="skin-preview-subtitle nerinth-skin-chrome flex w-full max-w-md flex-col items-center gap-4"
+			:class="{ 'has-ears-features': selectedSkinHasEarsFeatures }"
 		>
-			<div class="flex w-full flex-row items-center justify-end gap-2">
-				<Input
-					v-model="skinSearch"
-					:icon="SearchIcon"
-					type="text"
-					autocomplete="off"
-					:spellcheck="false"
-					size="medium"
-					wrapper-class="w-full md:w-72 !bg-transparent !shadow-[0_1px_1px_rgba(0,0,0,0.12)]"
-					input-class="!text-sm"
-					clearable
-					:clear-label="formatMessage(commonMessages.clearButton)"
-					:aria-label="formatMessage(messages.searchPlaceholder)"
-					:placeholder="formatMessage(messages.searchPlaceholder)"
-				/>
+			<div
+				v-if="hasPendingSkinChange"
+				class="skin-preview-actions flex w-full items-center justify-center gap-1.5"
+				:class="selectedSkinHasEarsFeatures ? 'flex-nowrap' : 'flex-wrap'"
+			>
 				<Button
+					v-tooltip="
+						selectedSkinHasEarsFeatures ? formatMessage(commonMessages.resetButton) : undefined
+					"
+					type="base"
+					size="lg"
+					class="skin-preview-action-button"
+					:disabled="isApplyingSkin || isSkinManagementReadOnly"
+					:aria-label="formatMessage(commonMessages.resetButton)"
+					@click="resetSelectedSkin"
+				>
+					<RotateCounterClockwiseIcon />
+					<span class="skin-preview-action-label">
+						{{ formatMessage(commonMessages.resetButton) }}
+					</span>
+				</Button>
+				<Button
+					v-tooltip="
+						!currentUser
+							? formatMessage(messages.demoApplyTooltip)
+							: selectedSkinHasEarsFeatures
+								? formatMessage(messages.applyButton)
+								: undefined
+					"
 					type="colored"
 					color="brand"
+					size="lg"
+					class="skin-preview-action-button"
+					:disabled="!currentUser || isApplyingSkin || isSkinManagementReadOnly"
+					:aria-label="formatMessage(messages.applyButton)"
+					@click="applySelectedSkin"
+				>
+					<SpinnerIcon v-if="isApplyingSkin" class="animate-spin" />
+					<CheckIcon v-else />
+					<span class="skin-preview-action-label">
+						{{ formatMessage(messages.applyButton) }}
+					</span>
+				</Button>
+			</div>
+			<div class="flex flex-wrap justify-center gap-2">
+				<Button
+					type="outlined"
+					size="lg"
+					:disabled="!selectedSkin || isSkinManagementReadOnly"
+					@click="(e: MouseEvent) => selectedSkin && editSkinModal?.show(e, selectedSkin)"
+				>
+					<EditIcon aria-hidden="true" />
+					{{ formatMessage(messages.editSkinButton) }}
+				</Button>
+				<Button
+					type="base"
 					size="lg"
 					:disabled="isSkinManagementReadOnly"
 					@click="openAddSkinFileBrowser"
@@ -1159,56 +744,72 @@ await loadSkins()
 					{{ formatMessage(skinMessages.addSkin) }}
 				</Button>
 			</div>
-			<VirtualSkinSectionList
-				:saved-skins="savedSkins"
-				:default-skin-sections="defaultSkinSections"
-				:capes="capes"
-				:is-skin-selected="isSkinSelected"
-				:is-skin-active="isSkinActive"
-				:search="skinSearch"
-				:read-only="isSkinManagementReadOnly"
-				@select="changeSkin"
-				@edit="(skin, event) => editSkinModal?.show(event, skin)"
-				@delete="confirmDeleteSkin"
-				@reorder-saved-skins="reorderSavedSkins"
-			/>
+
 			<div
-				v-if="isDraggingSkinFile"
-				class="pointer-events-none absolute -inset-3 z-10 flex items-center justify-center rounded-[20px] border-2 border-dashed border-brand bg-surface-1/80"
+				v-if="selectedSkinHasEarsFeatures"
+				class="ears-feature-notice box-border flex w-full max-w-[340px] items-center justify-center gap-1.5 px-2"
 			>
-				<div class="flex flex-col items-center gap-2 text-contrast">
-					<UploadIcon class="size-12" />
-					<p class="m-0 text-xl font-semibold">{{ formatMessage(messages.dropToAddSkin) }}</p>
+				<div class="ears-feature-copy flex min-w-0 flex-1 items-center gap-1.5">
+					<img
+						:src="EarsModIcon"
+						alt=""
+						class="size-10 shrink-0 rounded-[7px] border border-surface-5 object-cover"
+					/>
+					<p
+						class="ears-feature-description m-0 min-w-0 flex-1 text-sm font-medium leading-5 text-primary"
+					>
+						{{ earsFeatureNoticeParts.before
+						}}<router-link
+							v-if="earsFeatureNoticeParts.hasEarsLink"
+							to="/project/mfzaZK3Z"
+							class="text-inherit underline"
+							>Ears</router-link
+						>{{ earsFeatureNoticeParts.after }}
+					</p>
+					<router-link
+						to="/project/mfzaZK3Z"
+						class="ears-feature-compact-label hidden min-w-0 flex-1 text-sm font-medium leading-5 text-primary underline"
+						>Ears</router-link
+					>
 				</div>
+				<Button
+					type="outlined"
+					size="lg"
+					class="ears-feature-toggle-button shadow-md"
+					:aria-pressed="earsFeaturesEnabled"
+					:aria-label="
+						formatMessage(
+							earsFeaturesEnabled ? messages.toggleEarsFeaturesOff : messages.toggleEarsFeaturesOn,
+						)
+					"
+					@click="earsFeaturesEnabled = !earsFeaturesEnabled"
+				>
+					{{
+						formatMessage(
+							earsFeaturesEnabled ? messages.toggleEarsFeaturesOff : messages.toggleEarsFeaturesOn,
+						)
+					}}
+				</Button>
+				<Toggle
+					v-model="earsFeaturesEnabled"
+					v-tooltip="
+						formatMessage(
+							earsFeaturesEnabled ? messages.toggleEarsFeaturesOff : messages.toggleEarsFeaturesOn,
+						)
+					"
+					small
+					class="ears-feature-toggle-switch"
+				/>
 			</div>
 		</div>
 
-		<div v-if="!currentUser" class="sticky bottom-6 z-20 col-span-full">
-			<div
-				class="card-surface mx-auto flex w-full max-w-5xl items-center justify-between gap-3 rounded-[20px] border-surface-5 p-4"
-			>
-				<div class="flex min-w-0 grow items-start gap-3">
-					<InfoIcon class="size-6 shrink-0 text-blue" />
-					<div class="flex min-w-0 flex-col gap-1">
-						<p class="m-0 text-lg font-semibold leading-6 text-contrast">
-							{{ formatMessage(messages.demoTitle) }}
-						</p>
-						<p class="m-0 text-base leading-6 text-primary">
-							{{ formatMessage(messages.demoDescription) }}
-						</p>
-					</div>
-				</div>
-				<Button
-					v-show="minecraftAccounts"
-					type="colored"
-					color="brand"
-					:disabled="minecraftAccounts?.loginDisabled"
-					@click="login"
-				>
-					<SpinnerIcon v-if="minecraftAccounts?.loginDisabled" class="animate-spin" />
-					<WindowsIcon v-else />
-					{{ formatMessage(messages.signInButton) }}
-				</Button>
+		<div
+			v-if="isDraggingSkinFile"
+			class="nerinth-skin-chrome pointer-events-none absolute inset-3 z-10 flex items-center justify-center rounded-[20px] border-2 border-dashed border-brand bg-surface-1/80"
+		>
+			<div class="flex flex-col items-center gap-2 text-contrast">
+				<UploadIcon class="size-12" />
+				<p class="m-0 text-xl font-semibold">{{ formatMessage(messages.dropToAddSkin) }}</p>
 			</div>
 		</div>
 	</div>
@@ -1260,13 +861,11 @@ await loadSkins()
 	}
 }
 
-.skin-layout {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
-	gap: 2.5rem;
+.nerinth-skin-preview {
+	height: max(22rem, calc(100dvh - var(--top-bar-height) - 6rem));
+}
 
-	@media (max-width: 700px) {
-		grid-template-columns: 1fr;
-	}
+.nerinth-skin-preview :deep([data-skin-preview-debug='controls']) {
+	display: none;
 }
 </style>

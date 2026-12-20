@@ -19,6 +19,8 @@ const props = withDefaults(
 	defineProps<{
 		dense?: boolean
 		stacked?: boolean
+		centerProjectTabs?: boolean
+		simpleSearch?: boolean
 		sidebarSide?: 'left' | 'right'
 		sidebarTo?: string
 	}>(),
@@ -83,8 +85,12 @@ function hasInlineSidebar() {
 			:class="hasInlineSidebar() && (sidebarSide === 'right' ? 'lg:order-1' : 'lg:order-2')"
 		>
 			<SelectedProjectsFloatingBar v-if="ctx.selection" :selection="ctx.selection" />
-			<BrowseToolbar :stacked="stacked" />
-			<BrowseResults :dense="dense" />
+			<BrowseToolbar
+				:stacked="stacked"
+				:center-project-tabs="centerProjectTabs"
+				:simple-search="simpleSearch"
+			/>
+			<BrowseResults :dense="dense" :center-pagination="simpleSearch" />
 			<slot name="after" />
 		</section>
 		<aside

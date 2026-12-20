@@ -64,7 +64,7 @@ const { contextMenuRef } = useAppBrowseManager({ tags: browseTags.tags, targets 
 				</template>
 			</BrowseInstallHeader>
 		</StickyBrowseHeader>
-		<BrowsePageLayout dense sidebar-to="#sidebar-teleport-target">
+		<BrowsePageLayout dense center-project-tabs simple-search sidebar-to="#sidebar-teleport-target">
 			<template v-if="active" #sidebar>
 				<BrowseSidebar
 					v-if="appSettings.getFeatureFlag('filter_sidebar_redesign')"

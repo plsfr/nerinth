@@ -3,7 +3,7 @@
 		<section
 			v-if="showControls"
 			ref="controlsEl"
-			class="pointer-events-auto fixed top-0 right-0 z-[10001] flex h-12 items-center gap-2 bg-bg-raised rounded-bl-2xl px-1.5"
+			class="nerinth-window-controls pointer-events-auto fixed top-0 right-0 z-[10001] flex h-12 items-center gap-2 bg-bg-raised rounded-bl-2xl px-1.5"
 			data-tauri-drag-region-exclude
 		>
 			<IconButton
@@ -26,7 +26,7 @@
 			<IconButton
 				type="quiet"
 				label="Close window"
-				class="close-button relative before:absolute before:-inset-y-[9px] before:-left-[6px] before:-right-[9px] before:content-[''] hover:!bg-red focus-visible:!bg-red"
+				class="relative before:absolute before:-inset-y-[9px] before:-left-[6px] before:-right-[9px] before:content-['']"
 				@click="handleClose"
 			>
 				<XIcon />
@@ -112,8 +112,3 @@ const handleClose = async () => {
 	await getCurrentWindow().close()
 }
 </script>
-<style scoped>
-.close-button:hover {
-	color: var(--color-accent-contrast) !important;
-}
-</style>

@@ -29,6 +29,8 @@ import { injectBrowseManager } from '../providers/browse-manager'
 
 defineProps<{
 	stacked?: boolean
+	centerProjectTabs?: boolean
+	simpleSearch?: boolean
 }>()
 
 const ctx = injectBrowseManager()
@@ -138,10 +140,31 @@ const searchPlaceholder = computed(() =>
 			:tabs="projectTypeTabs"
 			:label="formatMessage(browseMessages.projectTypes)"
 			replace
-			class="self-start"
+			:class="centerProjectTabs ? 'self-center' : 'self-start'"
 		/>
 
-		<div v-if="stacked" class="flex flex-col gap-2">
+		<div v-if="simpleSearch" class="flex flex-col items-center gap-3">
+			<Input
+				v-model="view.query.value"
+				:icon="SearchIcon"
+				type="text"
+				autocomplete="off"
+				:spellcheck="false"
+				:maxlength="MAX_SEARCH_QUERY_LENGTH"
+				:aria-label="searchPlaceholder"
+				:placeholder="searchPlaceholder"
+				clearable
+				wrapper-class="w-full"
+				size="large"
+				@clear="view.clearSearch()"
+			/>
+			<Pagination
+				:page="view.page.value"
+				:count="view.pageCount.value"
+				@switch-page="view.setPage"
+			/>
+		</div>
+		<div v-else-if="stacked" class="flex flex-col gap-2">
 			<div class="flex flex-col gap-4">
 				<Input
 					v-model="view.query.value"

@@ -110,7 +110,7 @@ async fn sign_in<R: Runtime>(
                 .context("error parsing auth redirect URL")?,
         ),
     )
-    .title("Sign into Modrinth")
+    .title("Sign into Nerinth")
     .always_on_top(true)
     .min_inner_size(500.0, 500.0)
     .inner_size(1000.0, 700.0)
@@ -121,22 +121,43 @@ async fn sign_in<R: Runtime>(
     window.request_user_attention(Some(UserAttentionType::Critical))?;
 
     while (Utc::now() - start) < Duration::minutes(10) {
-        if window.title().is_err() {
-            // user closed window, cancelling flow
-            return Ok(SignInOutcome::Cancelled);
-        }
+        let url = match window.url() {
+            Ok(url) => url,
+            Err(_) if app.get_webview_window("signin").is_none() => {
+                return Ok(SignInOutcome::Cancelled);
+            }
+            Err(error) => return Err(error.into()),
+        };
 
-        if window
-            .url()?
-            .as_str()
-            .starts_with("https://login.live.com/oauth20_desktop.srf")
-            && let Some((_, code)) =
-                window.url()?.query_pairs().find(|x| x.0 == "code")
+        if url.scheme() == "https"
+            && url.host_str() == Some("login.live.com")
+            && url.path() == "/oauth20_desktop.srf"
         {
+            if let Some((_, error)) =
+                url.query_pairs().find(|(key, _)| key == "error")
+            {
+                window.close()?;
+                if matches!(error.as_ref(), "access_denied" | "user_cancelled")
+                {
+                    return Ok(SignInOutcome::Cancelled);
+                }
+                return Err(anyhow::anyhow!(
+                    "Microsoft could not complete sign-in. Please try again."
+                )
+                .into());
+            }
+
+            let code = url.query_pairs().find_map(|(key, value)| {
+                (key == "code" && !value.is_empty()).then_some(value)
+            });
+            let Some(code) = code else {
+                tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+                continue;
+            };
+
             window.close()?;
             let previous_users = minecraft_auth::users().await?;
-            let credentials =
-                minecraft_auth::finish_login(&code.clone(), flow).await?;
+            let credentials = minecraft_auth::finish_login(&code, flow).await?;
 
             let is_new_account = !previous_users.iter().any(|user| {
                 user.offline_profile.id == credentials.offline_profile.id

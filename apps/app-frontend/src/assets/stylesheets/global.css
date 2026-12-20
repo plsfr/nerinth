@@ -182,3 +182,44 @@ textarea {
 		opacity: 0.6;
 	}
 }
+
+/* Keep the existing theme modes and color roles while rendering a neutral palette. */
+html:not(:has(.nerinth-skin-preview, .nerinth-skin-editor-preview)),
+html:has(.nerinth-skin-preview, .nerinth-skin-editor-preview)
+	:is(.app-grid-layout, .app-sidebar, .nerinth-skin-chrome, .nerinth-window-controls) {
+	filter: grayscale(1);
+}
+
+html:has(.nerinth-skin-preview) .app-contents {
+	background-color: oklch(from var(--color-bg) l 0 h);
+}
+
+.nerinth-skin-editor-preview [data-skin-preview-debug='controls'] {
+	display: none;
+}
+
+:root {
+	--nerinth-focus: currentColor;
+}
+
+:focus-visible {
+	outline-color: var(--nerinth-focus);
+}
+
+/* Teleported dialogs sit outside the shell that is desaturated on the skin page. */
+html:has(.nerinth-skin-preview, .nerinth-skin-editor-preview)
+	.modal-container:not(:has(.nerinth-skin-editor-preview)) {
+	filter: grayscale(1);
+}
+
+html:has(.nerinth-skin-preview, .nerinth-skin-editor-preview) .modal-overlay {
+	background: linear-gradient(to bottom, rgb(24 24 24 / 52%), rgb(12 12 12 / 95%));
+}
+
+html:has(.nerinth-skin-preview, .nerinth-skin-editor-preview) .modal-overlay.shown:not(.noblur) {
+	backdrop-filter: grayscale(1) blur(5px);
+}
+
+.modrinth-parent__no-modal-blurs .modal-overlay {
+	backdrop-filter: none !important;
+}
